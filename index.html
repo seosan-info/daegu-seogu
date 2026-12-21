@@ -3558,13 +3558,13 @@ const NS_CITY = "22";                          /* 서구 TAGO cityCode — 도�
 const NS_DEF_LABEL = '서구청(평리동)';
 /* 주요 거점 칩 — 화면에는 알기 쉬운 이름을, 조회에는 TAGO 정류장 이름을 쓴다 */
 const NS_HUBS = [
-  { t:'서구청', ns:['서구청','서구청앞','서구청입구','평리동'] },
+  { t:'서구청', ns:['서구청앞','서구청건너','서구청','서구청입구','평리동'] },
   { t:'서대구역', ns:['서대구역(북측)','서대구역(남측)1','서대구역','서대구역앞','서대구역광장','서대구역정문' ] },
-  { t:'북부정류장', ns:['북부정류장','북부시외버스','북부정류장앞','비산동'] },
+  { t:'북부정류장', ns:['북부정류장','북부정류장건너','북부시외버스','북부정류장앞','비산동'] },
   { t:'내당역', ns:['반고개(내당역4번출구)','내당역','내당역앞','내당사거리','내당동' ] },
   { t:'원대역', ns:['원대역2','원대역1','원대역','원대역앞','원대동','원대사거리' ] },
-  { t:'이현공원', ns:['이현공원','이현공원앞','이현동'] },
-  { t:'평리공원', ns:['평리공원','평리공원앞','평리동'] }
+  { t:'이현지구대', ns:['이현지구대앞','이현지구대건너'] },
+  { t:'평리중학교', ns:['평리중학교앞','평리중학교건너'] }
 ];
 /* ══ 🧭 정류장 방면 이름 — 같은 이름 정류장(양방향·인접 승강장) 구분 ═══════
    · TAGO 정류장 목록·도착정보에는 방면(상행/하행) 필드가 없다. 정류장 자체는
@@ -3681,7 +3681,7 @@ function nsEach(list, limit, fn){
 /* 서구 정류장 전체(약 1,700곳) — 12시간 캐시 */
 function nsStops(){
   try {
-    const raw = localStorage.getItem('daegu-seogu_stops_v1');
+    const raw = localStorage.getItem('daegu-seogu_stops_v2');
     if (raw){
       const o = JSON.parse(raw);
       if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000) return Promise.resolve(o.v);
@@ -3697,11 +3697,11 @@ function nsStops(){
     if (parts[0].length < 1000 || parts[1].length < 1000) return parts;
     return nsMore(3, []).then(rest => parts.concat(rest));
   }).then(parts => {
-    const v = parts[0].concat(parts[1]).map(s => ({
+    const v = [].concat.apply([], parts).map(s => ({
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
-    try { localStorage.setItem('daegu-seogu_stops_v1', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
+    try { localStorage.setItem('daegu-seogu_stops_v2', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
     return v;
   });
 }
@@ -4150,7 +4150,7 @@ function nsTopSave(id, res){
 }
 function nsStopsSync(){
   try {
-    const o = JSON.parse(localStorage.getItem(NSTOP.key.replace(/_nearstop$/, '_stops_v1')) || 'null');
+    const o = JSON.parse(localStorage.getItem(NSTOP.key.replace(/_nearstop$/, '_stops_v2')) || 'null');
     if (o && o.v && o.v.length) return o.v;
   } catch(e){}
   return null;
